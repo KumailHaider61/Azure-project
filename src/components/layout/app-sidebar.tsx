@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   Sidebar,
   SidebarHeader,
@@ -22,12 +22,19 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { RecommendedVideoDialog } from "../recommended-video-dialog";
-import { logout } from "@/lib/auth";
+import { logout, getSessionUser } from "@/lib/auth";
+import type { User as UserType } from "@/lib/data";
+
 
 export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [user, setUser] = useState<UserType | null>(null);
+
+  useEffect(() => {
+    setUser(getSessionUser());
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -47,18 +54,20 @@ export function AppSidebar() {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === "/home"}
-                tooltip={{ children: "Home" }}
-              >
-                <Link href="/home">
-                  <Home />
-                  <span>Home</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {user?.role === 'consumer' && (
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === "/home"}
+                  tooltip={{ children: "Home" }}
+                >
+                  <Link href="/home">
+                    <Home />
+                    <span>Home</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )}
             <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={() => setIsDialogOpen(true)}
@@ -68,18 +77,20 @@ export function AppSidebar() {
                 <span>Recommended</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === "/home/upload"}
-                tooltip={{ children: "Upload" }}
-              >
-                <Link href="/home/upload">
-                  <Upload />
-                  <span>Upload</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {user?.role === 'creator' && (
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === "/home/upload"}
+                  tooltip={{ children: "Upload" }}
+                >
+                  <Link href="/home/upload">
+                    <Upload />
+                    <span>Upload</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )}
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
