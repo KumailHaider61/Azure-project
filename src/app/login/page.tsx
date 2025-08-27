@@ -35,7 +35,11 @@ export default function LoginPage() {
     e.preventDefault();
     const user = login(loginEmail, loginPassword);
     if (user) {
-      router.push("/home");
+      if (user.role === 'creator') {
+        router.push("/home/profile");
+      } else {
+        router.push("/home");
+      }
     } else {
       toast({
         title: "Login Failed",
@@ -57,7 +61,11 @@ export default function LoginPage() {
     }
     const newUser = signup(signupName, signupEmail, signupPassword, signupRole);
     if (newUser) {
-      router.push("/home");
+      if (newUser.role === 'creator') {
+        router.push("/home/profile");
+      } else {
+        router.push("/home");
+      }
     } else {
       toast({
         title: "Signup Failed",
